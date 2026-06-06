@@ -1,0 +1,2475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard – Notes & Password Manager</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy-deep:    #0b0b26;
+      --navy-mid:     #13134a;
+      --navy-sidebar: #0f1035;
+      --navy-card:    #1a1a5a;
+      --purple:       #6c63ff;
+      --purple-soft:  #8b84ff;
+      --purple-dim:   rgba(108,99,255,0.18);
+      --white:        #ffffff;
+      --white-dim:    rgba(255,255,255,0.60);
+      --white-faint:  rgba(255,255,255,0.07);
+      --card-bg:      rgba(255,255,255,0.055);
+      --card-border:  rgba(255,255,255,0.10);
+      --danger:       #ff6b6b;
+      --success:      #4ade80;
+      --sidebar-w:    220px;
+    }
+
+    html, body { height: 100%; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(145deg, var(--navy-deep) 0%, var(--navy-mid) 60%, #16165a 100%);
+      min-height: 100vh;
+      color: var(--white);
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* ══════════════════════════════════
+       SIDEBAR
+    ══════════════════════════════════ */
+    .sidebar {
+      width: var(--sidebar-w);
+      min-height: 100vh;
+      background: var(--navy-sidebar);
+      border-right: 1px solid rgba(108,99,255,0.18);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 50;
+      transition: width 0.3s ease;
+      overflow: hidden;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 22px 20px 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .sidebar-header .gear { font-size: 1.1rem; opacity: 0.8; }
+    .sidebar-header h2 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--white);
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .sidebar-nav { flex: 1; padding: 14px 0; }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 20px;
+      color: var(--white-dim);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      border-radius: 0;
+      transition: background 0.18s, color 0.18s;
+      position: relative;
+      user-select: none;
+    }
+    .nav-item:hover { background: rgba(108,99,255,0.12); color: var(--white); }
+    .nav-item.active { background: rgba(108,99,255,0.22); color: var(--white); }
+    .nav-item.active::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 6px; bottom: 6px;
+      width: 3px;
+      background: var(--purple);
+      border-radius: 0 3px 3px 0;
+    }
+    .nav-item .nav-icon { font-size: 1rem; width: 20px; text-align: center; flex-shrink: 0; }
+    .nav-item .nav-label { white-space: nowrap; }
+
+    /* ══════════════════════════════════
+       MAIN PANEL
+    ══════════════════════════════════ */
+    .panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    /* ══════════════════════════════════
+       TOPBAR
+    ══════════════════════════════════ */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      height: 60px;
+      background: rgba(108,99,255,0.10);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(108,99,255,0.18);
+      flex-shrink: 0;
+      position: relative;
+      z-index: 90;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 14px; }
+
+    .hamburger {
+      display: flex; flex-direction: column; gap: 5px;
+      cursor: pointer; padding: 4px;
+    }
+    .hamburger span {
+      display: block; width: 22px; height: 2px;
+      background: var(--white); border-radius: 2px;
+      transition: opacity 0.2s, transform 0.3s;
+    }
+    .hamburger:hover span { opacity: 0.7; }
+
+    .topbar-datetime {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 1px;
+    }
+    .topbar-date { color: var(--white-dim); font-size: 0.8rem; font-weight: 400; }
+    .topbar-time { color: var(--white); font-size: 0.92rem; font-weight: 600; letter-spacing: 0.05em; }
+
+    .topbar-right { display: flex; align-items: center; gap: 14px; }
+
+    .avatar-btn {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: radial-gradient(circle at 40% 35%, #5a6adb, #2b2d6e);
+      border: 2px solid rgba(255,255,255,0.22);
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: border-color 0.2s, transform 0.15s;
+      position: relative;
+    }
+    .avatar-btn:hover { border-color: var(--purple-soft); transform: scale(1.06); }
+    .avatar-btn svg { width: 18px; height: 18px; opacity: 0.85; }
+
+    .dropdown {
+      position: absolute; top: calc(100% + 10px); right: 0;
+      background: #1a1a52;
+      border: 1px solid rgba(108,99,255,0.35);
+      border-radius: 14px; padding: 8px 0; min-width: 200px;
+      box-shadow: 0 18px 52px rgba(0,0,0,0.6);
+      opacity: 0; pointer-events: none; transform: translateY(-8px);
+      transition: opacity 0.22s, transform 0.22s; z-index: 300;
+    }
+    .dropdown.open { opacity: 1; pointer-events: all; transform: translateY(0); }
+
+    .dropdown-user {
+      padding: 12px 20px 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      margin-bottom: 4px;
+    }
+    .dropdown-user .du-name { font-size: 0.88rem; font-weight: 600; color: var(--white); }
+    .dropdown-user .du-email { font-size: 0.72rem; color: var(--white-dim); margin-top: 1px; }
+
+    .dropdown-item {
+      display: flex; align-items: center; gap: 11px;
+      padding: 10px 20px; color: var(--white-dim);
+      font-size: 0.84rem; font-weight: 500; cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .dropdown-item:hover { background: rgba(108,99,255,0.18); color: var(--white); }
+    .dropdown-item .di-icon { font-size: 0.95rem; width: 18px; text-align: center; }
+    .dropdown-divider { height: 1px; background: rgba(255,255,255,0.07); margin: 5px 0; }
+    .dropdown-item.danger { color: var(--danger); }
+    .dropdown-item.danger:hover { background: rgba(255,80,80,0.12); color: #ff9090; }
+
+    /* ══════════════════════════════════
+       CONTENT AREA
+    ══════════════════════════════════ */
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 40px 40px 60px;
+    }
+
+    .welcome { margin-bottom: 36px; animation: fadeUp 0.55s ease both; }
+    .welcome h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.01em; }
+    .welcome p  { margin-top: 5px; color: var(--white-dim); font-size: 0.88rem; font-weight: 300; }
+
+    .qa-heading {
+      font-size: 1rem; font-weight: 600; margin-bottom: 18px;
+      color: var(--white); letter-spacing: 0.01em;
+      animation: fadeUp 0.6s ease both; animation-delay: 0.06s;
+    }
+
+    /* ══════════════════════════════════
+       QUICK ACTION CARDS
+    ══════════════════════════════════ */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      max-width: 780px;
+    }
+
+    .action-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 22px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      cursor: pointer;
+      transition: background 0.22s, border-color 0.22s, transform 0.18s, box-shadow 0.22s;
+      animation: fadeUp 0.65s ease both;
+    }
+    .action-card:nth-child(1){animation-delay:0.10s}
+    .action-card:nth-child(2){animation-delay:0.16s}
+    .action-card:nth-child(3){animation-delay:0.22s}
+    .action-card:nth-child(4){animation-delay:0.28s}
+
+    .action-card:hover {
+      background: rgba(255,255,255,0.09);
+      border-color: rgba(108,99,255,0.45);
+      transform: translateY(-3px);
+      box-shadow: 0 10px 36px rgba(108,99,255,0.18);
+    }
+
+    .card-icon {
+      width: 50px; height: 50px; border-radius: 13px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; font-size: 1.45rem;
+    }
+    .icon-note     { background: rgba(108,99,255,0.22); }
+    .icon-pass     { background: rgba(245,166,35,0.18); }
+    .icon-viewnote { background: rgba(0,201,177,0.16); }
+    .icon-viewpass { background: rgba(255,100,100,0.16); }
+
+    .card-body { flex: 1; min-width: 0; }
+    .card-body h3 { font-size: 0.93rem; font-weight: 600; margin-bottom: 3px; }
+    .card-body p  { color: var(--white-dim); font-size: 0.75rem; font-weight: 300; }
+
+    .card-arrow {
+      color: rgba(255,255,255,0.15); font-size: 1rem;
+      transition: color 0.2s, transform 0.2s;
+    }
+    .action-card:hover .card-arrow { color: var(--purple-soft); transform: translateX(4px); }
+
+    /* ══════════════════════════════════
+       MANAGER PAGES (Notes & Passwords)
+    ══════════════════════════════════ */
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      animation: fadeUp 0.5s ease both;
+    }
+    .page-header .welcome { margin-bottom: 0; }
+
+    .btn-add-new {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      background: var(--purple);
+      border: none;
+      border-radius: 50px;
+      color: var(--white);
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 0.03em;
+      transition: opacity 0.18s, transform 0.15s, box-shadow 0.2s;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn-add-new:hover {
+      opacity: 0.88;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(108,99,255,0.38);
+    }
+
+    /* Table container */
+    .table-container {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 18px;
+      overflow: hidden;
+      animation: fadeUp 0.6s ease both;
+      animation-delay: 0.08s;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead tr {
+      background: rgba(108,99,255,0.14);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    thead th {
+      padding: 14px 20px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--white-dim);
+      text-align: left;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      transition: background 0.15s;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(255,255,255,0.035); }
+
+    tbody td {
+      padding: 14px 20px;
+      font-size: 0.84rem;
+      color: var(--white);
+      vertical-align: middle;
+    }
+
+    /* ID column */
+    .td-id {
+      color: var(--white-dim);
+      font-size: 0.76rem;
+      font-weight: 600;
+      width: 52px;
+      text-align: center;
+    }
+
+    /* Title / content column — truncate with ellipsis */
+    .td-title {
+      max-width: 260px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Date */
+    .td-date {
+      color: var(--white-dim);
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+
+    /* Password masked */
+    .td-pass {
+      font-family: 'Courier New', monospace;
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      color: var(--white-dim);
+    }
+    .pass-cell-wrap { display: flex; align-items: center; gap: 8px; }
+    .eye-btn-table {
+      background: none; border: none; cursor: pointer;
+      color: var(--white-dim); font-size: 0.9rem; padding: 0;
+      line-height: 1; flex-shrink: 0; transition: color 0.15s;
+    }
+    .eye-btn-table:hover { color: var(--white); }
+
+    /* Actions */
+    .td-actions { white-space: nowrap; width: 140px; }
+    .td-actions-inner { display: flex; gap: 8px; }
+
+    .btn-edit {
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(108,99,255,0.5);
+      background: rgba(108,99,255,0.18);
+      color: var(--purple-soft);
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.12s;
+    }
+    .btn-edit:hover { background: rgba(108,99,255,0.34); transform: scale(1.04); }
+
+    .btn-delete {
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,107,107,0.4);
+      background: rgba(255,107,107,0.14);
+      color: var(--danger);
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.12s;
+    }
+    .btn-delete:hover { background: rgba(255,107,107,0.28); transform: scale(1.04); }
+
+    /* Empty table state */
+    .table-empty {
+      text-align: center;
+      color: var(--white-dim);
+      font-size: 0.84rem;
+      padding: 48px 20px;
+    }
+
+    /* Loading row */
+    .table-loading {
+      text-align: center;
+      color: var(--white-dim);
+      font-size: 0.82rem;
+      padding: 36px 20px;
+    }
+
+    /* ══════════════════════════════════
+       MODAL OVERLAY
+    ══════════════════════════════════ */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.65); backdrop-filter: blur(6px);
+      z-index: 500; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: #181852;
+      border: 1px solid rgba(108,99,255,0.38);
+      border-radius: 20px;
+      width: 100%;
+      position: relative;
+      animation: popIn 0.26s ease both;
+      display: flex;
+      flex-direction: column;
+      max-height: 90vh;
+    }
+    .modal.sm { max-width: 440px; }
+    .modal.lg { max-width: 700px; }
+
+    .modal-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 32px 30px 0;
+      min-height: 0;
+    }
+    .modal-footer {
+      padding: 20px 30px 26px;
+      display: flex;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    .modal h3 { font-size: 1.08rem; font-weight: 700; margin-bottom: 20px; }
+    .modal-close {
+      position: absolute; top: 14px; right: 18px;
+      background: none; border: none; color: var(--white-dim);
+      font-size: 1.45rem; cursor: pointer; line-height: 1;
+      transition: color 0.15s; z-index: 10;
+    }
+    .modal-close:hover { color: var(--white); }
+
+    .modal label {
+      display: block; font-size: 0.7rem; font-weight: 600;
+      letter-spacing: 0.1em; color: var(--white-dim);
+      margin-bottom: 5px; margin-top: 14px;
+    }
+    .modal label:first-of-type { margin-top: 0; }
+
+    .modal input[type="text"],
+    .modal input[type="email"],
+    .modal input[type="password"],
+    .modal textarea {
+      width: 100%; padding: 9px 13px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.13);
+      border-radius: 9px; color: var(--white);
+      font-family: 'Poppins', sans-serif; font-size: 0.87rem;
+      outline: none; transition: border-color 0.2s;
+      resize: none;
+    }
+    .modal input:focus, .modal textarea:focus { border-color: var(--purple); }
+
+    .pass-wrap { position: relative; }
+    .pass-wrap input { padding-right: 42px; }
+    .pass-eye {
+      position: absolute; right: 11px; top: 50%; transform: translateY(-50%);
+      cursor: pointer; color: var(--white-dim); font-size: 1.05rem;
+      user-select: none; transition: color 0.15s;
+    }
+    .pass-eye:hover { color: var(--white); }
+
+    .btn-cancel {
+      flex: 1; padding: 11px; border-radius: 50px;
+      border: 1px solid rgba(255,255,255,0.18); background: transparent;
+      color: var(--white-dim); font-family: 'Poppins', sans-serif;
+      font-size: 0.84rem; font-weight: 500; cursor: pointer;
+      transition: background 0.18s;
+    }
+    .btn-cancel:hover { background: rgba(255,255,255,0.06); }
+    .btn-save {
+      flex: 1; padding: 11px; border-radius: 50px; border: none;
+      background: var(--purple); color: var(--white);
+      font-family: 'Poppins', sans-serif; font-size: 0.84rem;
+      font-weight: 600; cursor: pointer; letter-spacing: 0.04em;
+      transition: opacity 0.18s, transform 0.15s;
+    }
+    .btn-save:hover { opacity: 0.87; transform: translateY(-1px); }
+
+    /* ══════════════════════════════════
+       ENTRY LIST (notes / passwords) — used in dashboard modals
+    ══════════════════════════════════ */
+    .entry-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-bottom: 4px;
+    }
+
+    .entry-item {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 13px;
+      padding: 15px 16px;
+      position: relative;
+    }
+    .entry-item .entry-title {
+      font-size: 0.88rem; font-weight: 600;
+      margin-bottom: 6px; padding-right: 26px;
+    }
+    .entry-item .entry-body {
+      font-size: 0.79rem; color: var(--white-dim);
+      line-height: 1.65; word-break: break-word;
+      white-space: pre-wrap;
+    }
+
+    .pass-row { display: flex; align-items: center; gap: 9px; margin-top: 6px; }
+    .pass-val  {
+      font-size: 0.8rem; color: var(--white-dim);
+      font-family: 'Courier New', monospace; letter-spacing: 0.05em;
+      word-break: break-all;
+    }
+    .eye-btn {
+      background: none; border: none; cursor: pointer;
+      color: var(--white-dim); font-size: 0.95rem; padding: 0;
+      line-height: 1; flex-shrink: 0; transition: color 0.15s;
+    }
+    .eye-btn:hover { color: var(--white); }
+
+    .entry-del {
+      position: absolute; top: 12px; right: 13px;
+      background: none; border: none; color: var(--danger);
+      cursor: pointer; font-size: 0.8rem; opacity: 0.65;
+      transition: opacity 0.15s;
+    }
+    .entry-del:hover { opacity: 1; }
+
+    .empty-state {
+      text-align: center; color: var(--white-dim);
+      font-size: 0.84rem; padding: 30px 0;
+    }
+
+    /* ══════════════════════════════════
+       PASSKEY MODAL
+    ══════════════════════════════════ */
+    .passkey-note {
+      margin: 10px 0 0;
+      background: rgba(108,99,255,0.12);
+      border: 1px solid rgba(108,99,255,0.28);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.75rem;
+      color: var(--white-dim);
+      line-height: 1.55;
+    }
+    .passkey-note strong { color: var(--purple-soft); font-weight: 600; }
+
+    .passkey-dots {
+      display: flex; justify-content: center; gap: 18px; margin: 22px 0 4px;
+    }
+    .passkey-dot {
+      width: 19px; height: 19px; border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.3); background: transparent;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .passkey-dot.filled { background: var(--purple); border-color: var(--purple); }
+
+    .passkey-numpad {
+      display: grid; grid-template-columns: repeat(3,1fr); gap: 9px; margin-top: 18px;
+    }
+    .num-btn {
+      padding: 14px 0; border-radius: 11px;
+      border: 1px solid rgba(255,255,255,0.13);
+      background: rgba(255,255,255,0.05); color: var(--white);
+      font-family: 'Poppins', sans-serif; font-size: 1.1rem; font-weight: 600;
+      cursor: pointer; transition: background 0.15s, transform 0.12s;
+    }
+    .num-btn:hover { background: rgba(108,99,255,0.26); transform: scale(1.04); }
+    .num-btn.clr { color: var(--danger); border-color: rgba(255,100,100,0.22); font-size: 0.9rem; }
+
+    .passkey-error {
+      text-align: center; color: var(--danger); font-size: 0.76rem;
+      margin-top: 11px; min-height: 17px; font-weight: 500;
+    }
+
+    /* ══════════════════════════════════
+       TOAST
+    ══════════════════════════════════ */
+    .toast {
+      position: fixed; bottom: 26px; left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #1e1e60;
+      border: 1px solid rgba(108,99,255,0.45);
+      color: var(--white); padding: 11px 26px;
+      border-radius: 50px; font-size: 0.84rem; font-weight: 500;
+      opacity: 0; transition: opacity 0.28s, transform 0.28s;
+      z-index: 999; pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* scrollbars */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(108,99,255,0.35); border-radius: 4px; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ══════════════════════════════════
+       SETTINGS PAGE STYLES
+    ══════════════════════════════════ */
+    .page-intro { margin-bottom: 32px; animation: fadeUp 0.5s ease both; }
+    .page-intro h1 { font-size: 1.55rem; font-weight: 700; }
+    .page-intro p  { margin-top: 5px; color: var(--white-dim); font-size: 0.86rem; font-weight: 300; }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      max-width: 960px;
+    }
+
+    @media (max-width: 760px) {
+      .settings-grid { grid-template-columns: 1fr; }
+    }
+
+    .settings-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 28px 26px 24px;
+      animation: fadeUp 0.6s ease both;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .settings-card:nth-child(1) { animation-delay: 0.05s; }
+    .settings-card:nth-child(2) { animation-delay: 0.10s; }
+    .settings-card:nth-child(3) { animation-delay: 0.15s; grid-column: 1 / -1; }
+    .settings-card:nth-child(4) { animation-delay: 0.15s; grid-column: 1 / -1; }
+
+    .card-heading {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 22px;
+    }
+    .card-heading .ch-icon { font-size: 1.3rem; }
+    .card-heading h2 { font-size: 1rem; font-weight: 600; }
+    .card-heading .ch-badge {
+      margin-left: auto;
+      font-size: 0.68rem; font-weight: 600; letter-spacing: 0.06em;
+      padding: 3px 10px; border-radius: 20px; text-transform: uppercase;
+    }
+    .badge-info { background: rgba(108,99,255,0.22); color: var(--purple-soft); }
+    .badge-warn { background: rgba(255,170,50,0.18); color: #ffb347; }
+
+    .field { margin-bottom: 16px; }
+    .field:last-of-type { margin-bottom: 0; }
+
+    .field label {
+      display: block; font-size: 0.7rem; font-weight: 600;
+      letter-spacing: 0.1em; color: var(--white-dim); margin-bottom: 6px;
+    }
+
+    .field input[type="text"],
+    .field input[type="email"],
+    .field input[type="password"] {
+      width: 100%; padding: 10px 14px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.13);
+      border-radius: 10px; color: var(--white);
+      font-family: 'Poppins', sans-serif; font-size: 0.87rem;
+      outline: none; transition: border-color 0.2s, background 0.2s;
+    }
+    .field input:focus { border-color: var(--purple); background: rgba(108,99,255,0.08); }
+    .field input:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .input-eye { position: relative; }
+    .input-eye input { padding-right: 42px; }
+    .eye-toggle {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      cursor: pointer; color: var(--white-dim); font-size: 1rem;
+      user-select: none; transition: opacity 0.2s; opacity: 0.6;
+    }
+
+    .card-footer {
+      margin-top: 22px;
+      display: flex; gap: 10px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255,255,255,0.07);
+    }
+    .btn-primary {
+      padding: 10px 24px; border-radius: 50px; border: none;
+      background: var(--purple); color: var(--white);
+      font-family: 'Poppins', sans-serif; font-size: 0.84rem; font-weight: 600;
+      cursor: pointer; letter-spacing: 0.04em;
+      transition: opacity 0.18s, transform 0.15s;
+    }
+    .btn-primary:hover { opacity: 0.87; transform: translateY(-1px); }
+    .btn-ghost {
+      padding: 10px 20px; border-radius: 50px;
+      border: 1px solid rgba(255,255,255,0.18); background: transparent;
+      color: var(--white-dim); font-family: 'Poppins', sans-serif;
+      font-size: 0.84rem; font-weight: 500; cursor: pointer;
+      transition: background 0.18s;
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.06); }
+    .btn-danger-sm {
+      padding: 10px 20px; border-radius: 50px; border: none;
+      background: rgba(255,80,80,0.15); color: var(--danger);
+      border: 1px solid rgba(255,80,80,0.25);
+      font-family: 'Poppins', sans-serif; font-size: 0.84rem; font-weight: 600;
+      cursor: pointer; transition: background 0.18s;
+    }
+    .btn-danger-sm:hover { background: rgba(255,80,80,0.28); }
+
+    .passkey-state {
+      display: flex; align-items: center; gap: 14px;
+      padding: 14px 18px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px; margin-bottom: 18px;
+    }
+    .passkey-state .ps-icon { font-size: 1.6rem; flex-shrink: 0; }
+    .passkey-state .ps-info { flex: 1; }
+    .passkey-state .ps-title { font-size: 0.88rem; font-weight: 600; margin-bottom: 2px; }
+    .passkey-state .ps-sub   { font-size: 0.75rem; color: var(--white-dim); }
+    .status-dot {
+      width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0;
+    }
+    .dot-set   { background: var(--success); box-shadow: 0 0 6px var(--success); }
+    .dot-unset { background: #888; }
+
+    .numpad-label {
+      font-size: 0.7rem; font-weight: 600; letter-spacing: 0.1em;
+      color: var(--white-dim); margin-bottom: 10px; display: none;
+    }
+    .numpad-label.visible { display: block; }
+
+    .pk-dots-row {
+      display: flex; gap: 14px; justify-content: center;
+      margin: 12px 0 16px; display: none;
+    }
+    .pk-dots-row.visible { display: flex; }
+
+    .pk-dot {
+      width: 16px; height: 16px; border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.28); background: transparent;
+      transition: background 0.18s, border-color 0.18s;
+    }
+    .pk-dot.filled { background: var(--purple); border-color: var(--purple); }
+
+    .numpad-grid {
+      display: none;
+      grid-template-columns: repeat(3, 1fr); gap: 8px;
+      margin-bottom: 14px;
+    }
+    .numpad-grid.visible { display: grid; }
+
+    .npbtn {
+      padding: 13px 0; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.05); color: var(--white);
+      font-family: 'Poppins', sans-serif; font-size: 1.05rem; font-weight: 600;
+      cursor: pointer; transition: background 0.15s, transform 0.12s;
+    }
+    .npbtn:hover { background: rgba(108,99,255,0.24); transform: scale(1.04); }
+    .npbtn.clr { color: var(--danger); border-color: rgba(255,100,100,0.2); font-size: 0.85rem; }
+
+    .pk-error {
+      text-align: center; color: var(--danger); font-size: 0.74rem;
+      min-height: 16px; font-weight: 500; margin-top: 4px;
+    }
+
+    .danger-zone {
+      border-color: rgba(255,80,80,0.2);
+      background: rgba(255,60,60,0.04);
+    }
+    .danger-zone .card-heading h2 { color: #ff9090; }
+
+    .danger-item {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 20px; padding: 16px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .danger-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .danger-item .di-label { font-size: 0.87rem; font-weight: 500; }
+    .danger-item .di-sub   { font-size: 0.75rem; color: var(--white-dim); margin-top: 3px; }
+
+    /* Modal Styles for Settings */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.65); backdrop-filter: blur(6px);
+      z-index: 500; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: #181852;
+      border: 1px solid rgba(108,99,255,0.38);
+      border-radius: 20px;
+      width: 100%;
+      position: relative;
+      animation: popIn 0.26s ease both;
+      display: flex;
+      flex-direction: column;
+      max-height: 90vh;
+    }
+    .modal.sm { max-width: 440px; }
+    .modal.lg { max-width: 700px; }
+
+    .modal-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 32px 30px 0;
+      min-height: 0;
+    }
+    .modal-footer {
+      padding: 20px 30px 26px;
+      display: flex;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    .modal h3 { font-size: 1.08rem; font-weight: 700; margin-bottom: 20px; }
+    .modal-close {
+      position: absolute; top: 14px; right: 18px;
+      background: none; border: none; color: var(--white-dim);
+      font-size: 1.45rem; cursor: pointer; line-height: 1;
+      transition: color 0.15s; z-index: 10;
+    }
+    .modal-close:hover { color: var(--white); }
+
+    .modal p { font-size: 0.86rem; color: var(--white-dim); line-height: 1.6; }
+    .modal strong { color: var(--white); }
+
+    .mfooter-cancel {
+      flex: 1; padding: 11px; border-radius: 50px;
+      border: 1px solid rgba(255,255,255,0.18); background: transparent;
+      color: var(--white-dim); font-family: 'Poppins', sans-serif;
+      font-size: 0.84rem; font-weight: 500; cursor: pointer;
+    }
+    .mfooter-cancel:hover { background: rgba(255,255,255,0.06); }
+    .mfooter-danger {
+      flex: 1; padding: 11px; border-radius: 50px; border: none;
+      background: rgba(255,80,80,0.8); color: var(--white);
+      font-family: 'Poppins', sans-serif; font-size: 0.84rem; font-weight: 600;
+      cursor: pointer; transition: background 0.18s;
+    }
+    .mfooter-danger:hover { background: #e63c3c; }
+  </style>
+</head>
+<body>
+
+  <!-- ══════════════════════════════════
+       SIDEBAR
+  ══════════════════════════════════ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <span class="gear">🔐</span>
+      <h2>Password Manager</h2>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-item active" onclick="setPage('dashboard', this)">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">Dashboard</span>
+      </div>
+      <div class="nav-item" onclick="setPage('notes-manager', this)">
+        <span class="nav-icon">📋</span>
+        <span class="nav-label">Notes manager</span>
+      </div>
+      <div class="nav-item" onclick="setPage('password-manager', this)">
+        <span class="nav-icon">🔐</span>
+        <span class="nav-label">Password manager</span>
+      </div>
+      <div class="nav-item" onclick="setPage('settings', this)">
+        <span class="nav-icon">⚙️</span>
+        <span class="nav-label">Settings</span>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- ══════════════════════════════════
+       MAIN PANEL
+  ══════════════════════════════════ -->
+  <div class="panel">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="hamburger" id="hamburger" onclick="toggleSidebar()">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="topbar-datetime">
+          <span class="topbar-date" id="topbar-date"></span>
+          <span class="topbar-time" id="topbar-time"></span>
+        </div>
+
+        <div style="position:relative;">
+          <div class="avatar-btn" id="avatar-btn" onclick="toggleDropdown()">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="8" r="4" fill="white" opacity="0.8"/>
+              <ellipse cx="12" cy="20" rx="8" ry="5" fill="white" opacity="0.55"/>
+            </svg>
+          </div>
+          <div class="dropdown" id="user-dropdown">
+            <div class="dropdown-user">
+              <div class="du-name">User</div>
+              <div class="du-email">user@example.com</div>
+            </div>
+            <div class="dropdown-item"><span class="di-icon">👤</span> Profile</div>
+            <div class="dropdown-item" onclick="setPage('settings',this)"><span class="di-icon">⚙️</span> Settings</div>
+            <div class="dropdown-item"><span class="di-icon">🔄</span> Switch Account</div>
+            <div class="dropdown-divider"></div>
+            <div class="dropdown-item danger" onclick="logout()"><span class="di-icon">🚪</span> Logout</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENT -->
+    <main class="content" id="main-content">
+
+      <!-- ── DASHBOARD PAGE ── -->
+      <div id="page-dashboard">
+        <div class="welcome">
+          <h1>Welcome Back, User! 👋</h1>
+          <p>Manage your notes and passwords securely and easily.</p>
+        </div>
+
+        <div class="qa-heading">Quick Actions</div>
+
+        <div class="cards-grid">
+          <div class="action-card" onclick="openModal('add-note')">
+            <div class="card-icon icon-note">📝</div>
+            <div class="card-body">
+              <h3>+ New Note</h3>
+              <p>Create a new note.</p>
+            </div>
+            <span class="card-arrow">›</span>
+          </div>
+
+          <div class="action-card" onclick="openModal('add-pass')">
+            <div class="card-icon icon-pass">🔐</div>
+            <div class="card-body">
+              <h3>+ New Password</h3>
+              <p>Save new password.</p>
+            </div>
+            <span class="card-arrow">›</span>
+          </div>
+
+          <div class="action-card" onclick="openViewNotes()">
+            <div class="card-icon icon-viewnote">🗒️</div>
+            <div class="card-body">
+              <h3>View Notes</h3>
+              <p>View and manage notes.</p>
+            </div>
+            <span class="card-arrow">›</span>
+          </div>
+
+          <div class="action-card" onclick="openPasskeyModal()">
+            <div class="card-icon icon-viewpass">🔑</div>
+            <div class="card-body">
+              <h3>View Passwords</h3>
+              <p>Protected by passkey.</p>
+            </div>
+            <span class="card-arrow">›</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── NOTES MANAGER PAGE ── -->
+      <div id="page-notes-manager" style="display:none;">
+        <div class="page-header">
+          <div class="welcome">
+            <h1>📋 Notes Manager</h1>
+            <p>View, edit and manage all your notes.</p>
+          </div>
+          <button class="btn-add-new" onclick="openModal('add-note')">
+            + Add New Note
+          </button>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th style="text-align:center;">ID</th>
+                <th>TITLE</th>
+                <th>CONTENT PREVIEW</th>
+                <th>DATE</th>
+                <th>ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody id="notes-table-body">
+              <tr>
+                <td colspan="5" class="table-loading">Loading notes…</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── PASSWORD MANAGER PAGE ── -->
+      <div id="page-password-manager" style="display:none;">
+        <div class="page-header">
+          <div class="welcome">
+            <h1>🔐 Password Manager</h1>
+            <p>Manage your saved passwords securely.</p>
+          </div>
+          <button class="btn-add-new" onclick="openPasskeyThenAdd()">
+            + Add New Password
+          </button>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th style="text-align:center;">ID</th>
+                <th>WEBSITE / APP</th>
+                <th>USERNAME</th>
+                <th>PASSWORD</th>
+                <th>DATE</th>
+                <th>ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody id="pass-table-body">
+              <tr>
+                <td colspan="6" class="table-loading">🔒 Passkey required to view passwords.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── SETTINGS PAGE ── -->
+      <div id="page-settings" style="display:none;">
+        <div class="page-intro">
+          <h1>⚙️ Settings</h1>
+          <p>Manage your account details and security preferences.</p>
+        </div>
+
+        <div class="settings-grid">
+
+          <!-- CARD 1 · Profile Info -->
+          <div class="settings-card">
+            <div class="card-heading">
+              <span class="ch-icon">👤</span>
+              <h2>Profile Information</h2>
+            </div>
+            <div class="field">
+              <label for="s-fullname">FULL NAME</label>
+              <input type="text" id="s-fullname" placeholder="Your full name"/>
+            </div>
+            <div class="field">
+              <label for="s-username">USERNAME</label>
+              <input type="text" id="s-username" placeholder="Your username"/>
+            </div>
+            <div class="field">
+              <label for="s-email">EMAIL</label>
+              <input type="email" id="s-email" placeholder="your@email.com"/>
+            </div>
+            <div class="card-footer">
+              <button class="btn-primary" onclick="handleUpdateProfile()">Save Profile</button>
+            </div>
+          </div>
+
+          <!-- CARD 2 · Change Password -->
+          <div class="settings-card">
+            <div class="card-heading">
+              <span class="ch-icon">🔑</span>
+              <h2>Change Password</h2>
+            </div>
+            <div class="field">
+              <label for="s-curr-pass">CURRENT PASSWORD</label>
+              <div class="input-eye">
+                <input type="password" id="s-curr-pass" placeholder="••••••••"/>
+                <span class="eye-toggle" onclick="togglePass('s-curr-pass', this)">👁</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="s-new-pass">NEW PASSWORD</label>
+              <div class="input-eye">
+                <input type="password" id="s-new-pass" placeholder="••••••••"/>
+                <span class="eye-toggle" onclick="togglePass('s-new-pass', this)">👁</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="s-confirm-pass">CONFIRM PASSWORD</label>
+              <div class="input-eye">
+                <input type="password" id="s-confirm-pass" placeholder="••••••••"/>
+                <span class="eye-toggle" onclick="togglePass('s-confirm-pass', this)">👁</span>
+              </div>
+            </div>
+            <div class="card-footer">
+              <button class="btn-ghost" onclick="clearPassFields()">Clear</button>
+              <button class="btn-primary" onclick="handleChangePassword()">Change Password</button>
+            </div>
+          </div>
+
+          <!-- CARD 3 · Passkey (full width) -->
+          <div class="settings-card">
+            <div class="card-heading">
+              <span class="ch-icon">🔐</span>
+              <h2>Passkey Protection</h2>
+              <span class="ch-badge badge-info">SECURITY</span>
+            </div>
+
+            <div class="passkey-state">
+              <span class="ps-icon" id="pk-state-icon">🔓</span>
+              <div class="ps-info">
+                <div class="ps-title" id="pk-state-title">No passkey set</div>
+                <div class="ps-sub" id="pk-state-sub">Set a 4-digit PIN to protect your saved passwords.</div>
+              </div>
+              <span class="status-dot dot-unset" id="pk-status-dot"></span>
+            </div>
+
+            <label class="numpad-label" id="set-pk-label">ENTER CURRENT PASSKEY</label>
+            <div class="pk-dots-row" id="set-pk-dots">
+              <div class="pk-dot" id="spd0"></div>
+              <div class="pk-dot" id="spd1"></div>
+              <div class="pk-dot" id="spd2"></div>
+              <div class="pk-dot" id="spd3"></div>
+            </div>
+
+            <label class="numpad-label" id="con-pk-label">ENTER NEW PASSKEY</label>
+            <div class="pk-dots-row" id="con-pk-dots">
+              <div class="pk-dot" id="cpd0"></div>
+              <div class="pk-dot" id="cpd1"></div>
+              <div class="pk-dot" id="cpd2"></div>
+              <div class="pk-dot" id="cpd3"></div>
+            </div>
+
+            <div class="numpad-grid" id="set-pk-numpad">
+              <button class="npbtn" onclick="pkPress('set', 1)">1</button>
+              <button class="npbtn" onclick="pkPress('set', 2)">2</button>
+              <button class="npbtn" onclick="pkPress('set', 3)">3</button>
+              <button class="npbtn" onclick="pkPress('set', 4)">4</button>
+              <button class="npbtn" onclick="pkPress('set', 5)">5</button>
+              <button class="npbtn" onclick="pkPress('set', 6)">6</button>
+              <button class="npbtn" onclick="pkPress('set', 7)">7</button>
+              <button class="npbtn" onclick="pkPress('set', 8)">8</button>
+              <button class="npbtn" onclick="pkPress('set', 9)">9</button>
+              <button class="npbtn clr" onclick="pkClear('set')">CLR</button>
+              <button class="npbtn" onclick="pkPress('set', 0)">0</button>
+              <button class="npbtn clr" onclick="pkBack('set')">⌫</button>
+            </div>
+            <div class="pk-error" id="set-pk-error"></div>
+
+            <div class="numpad-grid" id="con-pk-numpad">
+              <button class="npbtn" onclick="pkPress('con', 1)">1</button>
+              <button class="npbtn" onclick="pkPress('con', 2)">2</button>
+              <button class="npbtn" onclick="pkPress('con', 3)">3</button>
+              <button class="npbtn" onclick="pkPress('con', 4)">4</button>
+              <button class="npbtn" onclick="pkPress('con', 5)">5</button>
+              <button class="npbtn" onclick="pkPress('con', 6)">6</button>
+              <button class="npbtn" onclick="pkPress('con', 7)">7</button>
+              <button class="npbtn" onclick="pkPress('con', 8)">8</button>
+              <button class="npbtn" onclick="pkPress('con', 9)">9</button>
+              <button class="npbtn clr" onclick="pkClear('con')">CLR</button>
+              <button class="npbtn" onclick="pkPress('con', 0)">0</button>
+              <button class="npbtn clr" onclick="pkBack('con')">⌫</button>
+            </div>
+            <div class="pk-error" id="con-pk-error"></div>
+
+            <div class="card-footer">
+              <button class="btn-ghost" onclick="resetPasskeyForm()">Reset</button>
+              <button class="btn-primary" onclick="handleSetPasskey()">Save Passkey</button>
+              <button class="btn-danger-sm" id="btn-remove-passkey" style="display:none;" onclick="openRemovePasskeyModal()">Remove Passkey</button>
+            </div>
+          </div>
+
+          <!-- CARD 4 · Danger Zone (full width) -->
+          <div class="settings-card danger-zone">
+            <div class="card-heading">
+              <span class="ch-icon">⚠️</span>
+              <h2>Danger Zone</h2>
+              <span class="ch-badge badge-warn">DESTRUCTIVE</span>
+            </div>
+
+            <div class="danger-item">
+              <div>
+                <div class="di-label">Delete All Notes</div>
+                <div class="di-sub">Permanently delete every note in your account.</div>
+              </div>
+              <button class="btn-danger-sm" onclick="openConfirm('delete-all-notes')">Delete</button>
+            </div>
+
+            <div class="danger-item">
+              <div>
+                <div class="di-label">Delete All Passwords</div>
+                <div class="di-sub">Permanently delete all saved passwords.</div>
+              </div>
+              <button class="btn-danger-sm" onclick="openConfirm('delete-all-passwords')">Delete</button>
+            </div>
+
+            <div class="danger-item">
+              <div>
+                <div class="di-label">Delete Account</div>
+                <div class="di-sub">Permanently delete your account and all data.</div>
+              </div>
+              <button class="btn-danger-sm" onclick="openConfirm('delete-account')">Delete Account</button>
+            </div>
+          </div>
+
+        </div><!-- end settings-grid -->
+      </div>
+
+    </main>
+  </div><!-- end .panel -->
+
+
+  <!-- ══════════════════════════════════
+       MODAL: Add Note
+  ══════════════════════════════════ -->
+  <div class="modal-overlay" id="modal-add-note">
+    <div class="modal sm">
+      <button class="modal-close" onclick="closeModal('add-note')">×</button>
+      <div class="modal-body">
+        <h3>📝 New Note</h3>
+        <label for="note-title">TITLE</label>
+        <input type="text" id="note-title" placeholder="Note title…"/>
+        <label for="note-content">CONTENT</label>
+        <textarea id="note-content" rows="6" placeholder="Write your note here…"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" onclick="closeModal('add-note')">Cancel</button>
+        <button class="btn-save"   onclick="saveNote()">Save Note</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       MODAL: Add Password
+  ══════════════════════════════════ -->
+  <div class="modal-overlay" id="modal-add-pass">
+    <div class="modal sm">
+      <button class="modal-close" onclick="closeModal('add-pass')">×</button>
+      <div class="modal-body">
+        <h3>🔐 New Password</h3>
+        <label for="pass-site">SITE / APP NAME</label>
+        <input type="text" id="pass-site" placeholder="e.g. Google, GitHub…"/>
+        <label for="pass-user">USERNAME / EMAIL</label>
+        <input type="text" id="pass-user" placeholder="your@email.com"/>
+        <label for="pass-value">PASSWORD</label>
+        <div class="pass-wrap">
+          <input type="password" id="pass-value" placeholder="Enter password"/>
+          <span class="pass-eye" id="add-pass-eye" onclick="toggleAddPassEye()">👁</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" onclick="closeModal('add-pass')">Cancel</button>
+        <button class="btn-save"   onclick="savePassword()">Save Password</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       MODAL: Edit Note
+  ══════════════════════════════════ -->
+  <div class="modal-overlay" id="modal-edit-note">
+    <div class="modal sm">
+      <button class="modal-close" onclick="closeModal('edit-note')">×</button>
+      <div class="modal-body">
+        <h3>✏️ Edit Note</h3>
+        <input type="hidden" id="edit-note-id"/>
+        <label for="edit-note-title">TITLE</label>
+        <input type="text" id="edit-note-title" placeholder="Note title…"/>
+        <label for="edit-note-content">CONTENT</label>
+        <textarea id="edit-note-content" rows="7" placeholder="Write your note here…"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" onclick="closeModal('edit-note')">Cancel</button>
+        <button class="btn-save"   onclick="updateNote()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       MODAL: Edit Password
+  ══════════════════════════════════ -->
+  <div class="modal-overlay" id="modal-edit-pass">
+    <div class="modal sm">
+      <button class="modal-close" onclick="closeModal('edit-pass')">×</button>
+      <div class="modal-body">
+        <h3>✏️ Edit Password</h3>
+        <input type="hidden" id="edit-pass-id"/>
+        <label for="edit-pass-site">SITE / APP NAME</label>
+        <input type="text" id="edit-pass-site" placeholder="e.g. Google, GitHub…"/>
+        <label for="edit-pass-user">USERNAME / EMAIL</label>
+        <input type="text" id="edit-pass-user" placeholder="your@email.com"/>
+        <label for="edit-pass-value">PASSWORD</label>
+        <div class="pass-wrap">
+          <input type="password" id="edit-pass-value" placeholder="Enter password"/>
+          <span class="pass-eye" id="edit-pass-eye" onclick="toggleEditPassEye()">👁</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" onclick="closeModal('edit-pass')">Cancel</button>
+        <button class="btn-save"   onclick="updatePassword()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       MODAL: View Notes (Dashboard quick view)
+  ══════════════════════════════════ -->
+  <div class="modal-overlay" id="modal-view-notes">
+    <div class="modal lg">
+      <button class="modal-close" onclick="closeModal('view-notes')">×</button>
+      <div class="modal-body">
+        <h3>🗒️ Your Notes</h3>
+        <div class="entry-list" id="notes-list">
+          <div class="empty-state">Loading…</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-save" style="max-width:130px;" onclick="closeModal('view-notes')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       MODAL: Passkey
+  ══════════════════════════════════ -->
+  <div class="modal-overlay" id="modal-passkey">
+    <div class="modal sm">
+      <button class="modal-close" onclick="closeModal('passkey')">×</button>
+      <div class="modal-body">
+        <h3 style="text-align:center; margin-bottom:4px;">🔒 Passkey Required</h3>
+        <p style="text-align:center; color:var(--white-dim); font-size:0.79rem;">
+          Enter your 4-digit passkey to view passwords
+        </p>
+
+        <div class="passkey-note">
+          <strong>Note:</strong> If you don't have a passkey, you can generate one from
+          <strong>Dashboard → Settings (Default: 0000)</strong>.
+        </div>
+
+        <div class="passkey-dots">
+          <div class="passkey-dot" id="dot-0"></div>
+          <div class="passkey-dot" id="dot-1"></div>
+          <div class="passkey-dot" id="dot-2"></div>
+          <div class="passkey-dot" id="dot-3"></div>
+        </div>
+
+        <div class="passkey-numpad">
+          <button class="num-btn" onclick="numpadPress('1')">1</button>
+          <button class="num-btn" onclick="numpadPress('2')">2</button>
+          <button class="num-btn" onclick="numpadPress('3')">3</button>
+          <button class="num-btn" onclick="numpadPress('4')">4</button>
+          <button class="num-btn" onclick="numpadPress('5')">5</button>
+          <button class="num-btn" onclick="numpadPress('6')">6</button>
+          <button class="num-btn" onclick="numpadPress('7')">7</button>
+          <button class="num-btn" onclick="numpadPress('8')">8</button>
+          <button class="num-btn" onclick="numpadPress('9')">9</button>
+          <button class="num-btn clr" onclick="numpadClear()">CLR</button>
+          <button class="num-btn" onclick="numpadPress('0')">0</button>
+          <button class="num-btn clr" onclick="numpadBack()">⌫</button>
+        </div>
+        <div class="passkey-error" id="passkey-error"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       MODAL: View Passwords (Dashboard quick view)
+  ══════════════════════════════════ -->
+  <div class="modal-overlay" id="modal-view-pass">
+    <div class="modal lg">
+      <button class="modal-close" onclick="closeModal('view-pass')">×</button>
+      <div class="modal-body">
+        <h3>🔑 Your Passwords</h3>
+        <div class="entry-list" id="pass-list">
+          <div class="empty-state">Loading…</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-save" style="max-width:130px;" onclick="closeModal('view-pass')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- MODAL: Confirm Danger Actions -->
+  <div class="modal-overlay" id="modal-confirm">
+    <div class="modal sm">
+      <button class="modal-close" onclick="closeModal('confirm')">×</button>
+      <div class="modal-body">
+        <h3 id="confirm-title">Are you sure?</h3>
+        <p id="confirm-body">This action cannot be undone.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="mfooter-cancel" onclick="closeModal('confirm')">Cancel</button>
+        <button class="mfooter-danger" id="confirm-proceed-btn" onclick="proceedConfirm()">Yes, Proceed</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Remove Passkey confirm -->
+  <div class="modal-overlay" id="modal-remove-passkey">
+    <div class="modal sm">
+      <button class="modal-close" onclick="closeModal('remove-passkey')">×</button>
+      <div class="modal-body">
+        <h3>🗑️ Remove Passkey?</h3>
+        <p>Your passkey will be deleted. Anyone will be able to access the passwords list without a PIN. Are you sure?</p>
+      </div>
+      <div class="modal-footer">
+        <button class="mfooter-cancel" onclick="closeModal('remove-passkey')">Cancel</button>
+        <button class="mfooter-danger" onclick="handleRemovePasskey()">Yes, Remove</button>
+      </div>
+    </div>
+  </div>
+
+
+  <script>
+    // ════════════════════════════════════════
+    // UTILITY FUNCTIONS
+    // ════════════════════════════════════════
+
+    function openModal(key) {
+      document.getElementById(`modal-${key}`).classList.add('open');
+    }
+
+    function closeModal(key) {
+      document.getElementById(`modal-${key}`).classList.remove('open');
+    }
+
+    function showToast(msg, isError = false) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.background = isError ? '#4a1020' : '#1e1e60';
+      t.style.borderColor = isError ? 'rgba(255,100,100,0.45)' : 'rgba(108,99,255,0.45)';
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3200);
+    }
+
+    function escHtml(s) {
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escAttr(s) {
+      return String(s).replace(/'/g, '&#39;').replace(/"/g, '&quot;');
+    }
+
+    function truncate(str, max) {
+      if (!str) return '—';
+      return str.length > max ? str.slice(0, max) + '…' : str;
+    }
+
+    function formatDate(dateStr) {
+      if (!dateStr) return '—';
+      try {
+        const d = new Date(dateStr);
+        return d.toLocaleDateString('en-GB').replace(/\//g, '.');
+      } catch { return dateStr; }
+    }
+
+    // ════════════════════════════════════════
+    // CLOCK
+    // ════════════════════════════════════════
+
+    function updateClock() {
+      const now = new Date();
+      const date = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+      const time = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      document.getElementById('topbar-date').textContent = date;
+      document.getElementById('topbar-time').textContent = time;
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+    
+
+    // ════════════════════════════════════════
+    // LOAD USER DATA
+    // ════════════════════════════════════════
+
+    async function loadUserData() {
+      try {
+        const response = await fetch('/get-user-data');
+        const data = await response.json();
+        if (data.success) {
+          // Update dropdown
+          document.querySelector('.du-name').textContent = data.username;
+          document.querySelector('.du-email').textContent = data.email;
+          // Update welcome message
+          document.querySelector('.welcome h1').textContent = `Welcome Back, ${data.username}! 👋`;
+        }
+      } catch (error) {
+        console.error('Error loading user data:', error);
+      }
+    }
+
+    loadUserData();
+
+    // ════════════════════════════════════════
+    // SIDEBAR TOGGLE
+    // ════════════════════════════════════════
+
+    let sidebarOpen = true;
+
+    function toggleSidebar() {
+      sidebarOpen = !sidebarOpen;
+      const sb = document.getElementById('sidebar');
+      sb.style.width = sidebarOpen ? 'var(--sidebar-w)' : '0';
+    }
+
+    // ════════════════════════════════════════
+    // PAGE NAVIGATION
+    // ════════════════════════════════════════
+
+    function setPage(id, navEl) {
+      const pages = ['dashboard', 'notes-manager', 'password-manager', 'settings'];
+      pages.forEach(p => {
+        const el = document.getElementById(`page-${p}`);
+        if (el) el.style.display = p === id ? '' : 'none';
+      });
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      if (navEl) navEl.classList.add('active');
+
+      // Load data for manager pages
+      if (id === 'notes-manager') loadNotesTable();
+      if (id === 'password-manager') {
+        document.getElementById('pass-table-body').innerHTML =
+          `<tr><td colspan="6" class="table-loading">🔒 Passkey required to view passwords.</td></tr>`;
+        passkeyCallback = () => loadPassTable();
+        openPasskeyModal();
+      }
+      if (id === 'settings') loadUserInfo();
+    }
+
+    // ════════════════════════════════════════
+    // DROPDOWN
+    // ════════════════════════════════════════
+
+    function toggleDropdown() {
+      document.getElementById('user-dropdown').classList.toggle('open');
+    }
+
+    document.addEventListener('click', e => {
+      const ab = document.getElementById('avatar-btn');
+      if (ab && !ab.parentElement.contains(e.target)) {
+        document.getElementById('user-dropdown').classList.remove('open');
+      }
+    });
+
+    // ════════════════════════════════════════
+    // LOGOUT
+    // ════════════════════════════════════════
+
+    async function logout() {
+      try {
+        const response = await fetch('/logout', { method: 'POST' });
+        const data = await response.json();
+        if (data.success) window.location.href = '/login';
+      } catch (error) {
+        alert('Error logging out. Please try again.');
+      }
+    }
+
+    // ════════════════════════════════════════
+    // PASSWORD EYE TOGGLE
+    // ════════════════════════════════════════
+
+    function toggleAddPassEye() {
+      const inp = document.getElementById('pass-value');
+      const eye = document.getElementById('add-pass-eye');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+      eye.textContent = inp.type === 'password' ? '👁' : '🙈';
+    }
+
+    function toggleEditPassEye() {
+      const inp = document.getElementById('edit-pass-value');
+      const eye = document.getElementById('edit-pass-eye');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+      eye.textContent = inp.type === 'password' ? '👁' : '🙈';
+    }
+
+    // ════════════════════════════════════════
+    // SAVE NOTE
+    // ════════════════════════════════════════
+
+    async function saveNote() {
+      const title   = document.getElementById('note-title').value.trim();
+      const content = document.getElementById('note-content').value.trim();
+
+      if (!title && !content) {
+        showToast('Please enter a title or content.', true);
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('title', title || 'Untitled');
+      formData.append('content', content);
+
+      try {
+        const response = await fetch('/notes', { method: 'POST', body: formData });
+        const data = await response.json();
+
+        if (data.success) {
+          document.getElementById('note-title').value = '';
+          document.getElementById('note-content').value = '';
+          closeModal('add-note');
+          showToast('✅ Note saved!');
+          // Refresh notes table if on notes manager page
+          if (document.getElementById('page-notes-manager').style.display !== 'none') {
+            loadNotesTable();
+          }
+        } else {
+          showToast('⚠️ ' + data.message, true);
+        }
+      } catch {
+        showToast('⚠️ Error saving note.', true);
+      }
+    }
+
+    // ════════════════════════════════════════
+    // SAVE PASSWORD
+    // ════════════════════════════════════════
+
+    async function savePassword() {
+      const site = document.getElementById('pass-site').value.trim();
+      const user = document.getElementById('pass-user').value.trim();
+      const pass = document.getElementById('pass-value').value.trim();
+
+      if (!site || !pass) {
+        showToast('Site name and password are required.', true);
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('site', site);
+      formData.append('username', user);
+      formData.append('password', pass);
+
+      try {
+        const response = await fetch('/password-manage', { method: 'POST', body: formData });
+        const data = await response.json();
+
+        if (data.success) {
+          document.getElementById('pass-site').value = '';
+          document.getElementById('pass-user').value = '';
+          document.getElementById('pass-value').value = '';
+          document.getElementById('pass-value').type = 'password';
+          document.getElementById('add-pass-eye').textContent = '👁';
+          closeModal('add-pass');
+          showToast('✅ Password saved!');
+          // Refresh pass table if on password manager page
+          if (document.getElementById('page-password-manager').style.display !== 'none') {
+            loadPassTable();
+          }
+        } else {
+          showToast('⚠️ ' + data.message, true);
+        }
+      } catch {
+        showToast('⚠️ Error saving password.', true);
+      }
+    }
+
+    // ════════════════════════════════════════
+    // NOTES TABLE (Manager Page)
+    // ════════════════════════════════════════
+
+    async function loadNotesTable() {
+      const tbody = document.getElementById('notes-table-body');
+      tbody.innerHTML = `<tr><td colspan="5" class="table-loading">Loading…</td></tr>`;
+
+      try {
+        const response = await fetch('/notes');
+        const data = await response.json();
+        renderNotesTable(data.notes || []);
+      } catch {
+        tbody.innerHTML = `<tr><td colspan="5" class="table-empty">⚠️ Error loading notes.</td></tr>`;
+      }
+    }
+
+    function renderNotesTable(notes) {
+      const tbody = document.getElementById('notes-table-body');
+
+      if (!notes.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="table-empty">No notes yet. Click "+ Add New Note" to get started.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = notes.map((n, i) => `
+        <tr id="note-row-${n.id}">
+          <td class="td-id">${String(i + 1).padStart(2, '0')}</td>
+          <td class="td-title">${escHtml(n.topic || 'Untitled')}</td>
+          <td class="td-title" style="color:var(--white-dim); font-size:0.8rem;">${escHtml(truncate(n.content, 60))}</td>
+          <td class="td-date">${formatDate(n.date)}</td>
+          <td class="td-actions">
+            <div class="td-actions-inner">
+              <button class="btn-edit" onclick="openEditNote(${n.id}, '${escAttr(n.topic || '')}', '${escAttr(n.content || '')}')">Edit</button>
+              <button class="btn-delete" onclick="deleteNoteRow(${n.id})">Delete</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function deleteNoteRow(id) {
+      try {
+        const formData = new FormData();
+        formData.append('note_id', id);
+        const response = await fetch('/notes', { method: 'DELETE', body: formData });
+        const data = await response.json();
+
+        if (data.success) {
+          document.getElementById(`note-row-${id}`)?.remove();
+          const tbody = document.getElementById('notes-table-body');
+          if (!tbody.querySelector('tr[id]')) {
+            tbody.innerHTML = `<tr><td colspan="5" class="table-empty">No notes yet. Click "+ Add New Note" to get started.</td></tr>`;
+          }
+          showToast('🗑️ Note deleted.');
+        } else {
+          showToast('⚠️ ' + data.message, true);
+        }
+      } catch {
+        showToast('⚠️ Error deleting note.', true);
+      }
+    }
+
+    function openEditNote(id, title, content) {
+      document.getElementById('edit-note-id').value = id;
+      document.getElementById('edit-note-title').value = title;
+      document.getElementById('edit-note-content').value = content;
+      openModal('edit-note');
+    }
+
+    async function updateNote() {
+      const id      = document.getElementById('edit-note-id').value;
+      const title   = document.getElementById('edit-note-title').value.trim();
+      const content = document.getElementById('edit-note-content').value.trim();
+
+      if (!title && !content) {
+        showToast('Please enter a title or content.', true);
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('note_id', id);
+      formData.append('title', title || 'Untitled');
+      formData.append('content', content);
+
+      try {
+        const response = await fetch('/notes', { method: 'PUT', body: formData });
+        const data = await response.json();
+
+        if (data.success) {
+          closeModal('edit-note');
+          showToast('✅ Note updated!');
+          loadNotesTable();
+        } else {
+          showToast('⚠️ ' + data.message, true);
+        }
+      } catch {
+        showToast('⚠️ Error updating note.', true);
+      }
+    }
+
+    // ════════════════════════════════════════
+    // PASSWORDS TABLE (Manager Page)
+    // ════════════════════════════════════════
+
+    async function loadPassTable() {
+      const tbody = document.getElementById('pass-table-body');
+      tbody.innerHTML = `<tr><td colspan="6" class="table-loading">Loading…</td></tr>`;
+
+      try {
+        const response = await fetch('/password-manage');
+        const data = await response.json();
+        renderPassTable(data.credentials || []);
+      } catch {
+        tbody.innerHTML = `<tr><td colspan="6" class="table-empty">⚠️ Error loading passwords.</td></tr>`;
+      }
+    }
+
+    function renderPassTable(passwords) {
+      const tbody = document.getElementById('pass-table-body');
+
+      if (!passwords.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="table-empty">No passwords saved yet. Click "+ Add New Password" to get started.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = passwords.map((p, i) => `
+        <tr id="pass-row-${p.id}">
+          <td class="td-id">${String(i + 1).padStart(2, '0')}</td>
+          <td>${escHtml(p.platform || '—')}</td>
+          <td style="color:var(--white-dim); font-size:0.82rem;">${escHtml(p.username || '—')}</td>
+          <td class="td-pass">
+            <div class="pass-cell-wrap">
+              <span id="ptable-${p.id}">${'•'.repeat(Math.min(Math.max((p.password||'').length, 6), 16))}</span>
+              <button class="eye-btn-table" onclick="toggleTablePassRow(${p.id}, '${escAttr(p.password)}', this)">👁</button>
+            </div>
+          </td>
+          <td class="td-date">${formatDate(p.created_at)}</td>
+          <td class="td-actions">
+            <div class="td-actions-inner">
+              <button class="btn-edit" onclick="openEditPass(${p.id}, '${escAttr(p.platform||'')}', '${escAttr(p.username||'')}', '${escAttr(p.password||'')}')">Edit</button>
+              <button class="btn-delete" onclick="deletePassRow(${p.id})">Delete</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function toggleTablePassRow(id, plain, btn) {
+      const span = document.getElementById(`ptable-${id}`);
+      if (span.textContent === plain) {
+        span.textContent = '•'.repeat(Math.min(Math.max(plain.length, 6), 16));
+        btn.textContent = '👁';
+      } else {
+        span.textContent = plain;
+        btn.textContent = '🙈';
+      }
+    }
+
+    async function deletePassRow(id) {
+      try {
+        const formData = new FormData();
+        formData.append('password_id', id);
+        const response = await fetch('/password-manage', { method: 'DELETE', body: formData });
+        const data = await response.json();
+
+        if (data.success) {
+          document.getElementById(`pass-row-${id}`)?.remove();
+          const tbody = document.getElementById('pass-table-body');
+          if (!tbody.querySelector('tr[id]')) {
+            tbody.innerHTML = `<tr><td colspan="6" class="table-empty">No passwords saved yet.</td></tr>`;
+          }
+          showToast('🗑️ Password deleted.');
+        } else {
+          showToast('⚠️ ' + data.message, true);
+        }
+      } catch {
+        showToast('⚠️ Error deleting password.', true);
+      }
+    }
+
+    function openEditPass(id, site, user, pass) {
+      document.getElementById('edit-pass-id').value = id;
+      document.getElementById('edit-pass-site').value = site;
+      document.getElementById('edit-pass-user').value = user;
+      document.getElementById('edit-pass-value').value = pass;
+      document.getElementById('edit-pass-value').type = 'password';
+      document.getElementById('edit-pass-eye').textContent = '👁';
+      openModal('edit-pass');
+    }
+
+    async function updatePassword() {
+      const id   = document.getElementById('edit-pass-id').value;
+      const site = document.getElementById('edit-pass-site').value.trim();
+      const user = document.getElementById('edit-pass-user').value.trim();
+      const pass = document.getElementById('edit-pass-value').value.trim();
+
+      if (!site || !pass) {
+        showToast('Site name and password are required.', true);
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('password_id', id);
+      formData.append('site', site);
+      formData.append('username', user);
+      formData.append('password', pass);
+
+      try {
+        const response = await fetch('/password-manage', { method: 'PUT', body: formData });
+        const data = await response.json();
+
+        if (data.success) {
+          closeModal('edit-pass');
+          showToast('✅ Password updated!');
+          loadPassTable();
+        } else {
+          showToast('⚠️ ' + data.message, true);
+        }
+      } catch {
+        showToast('⚠️ Error updating password.', true);
+      }
+    }
+
+    // ════════════════════════════════════════
+    // VIEW NOTES (Dashboard Quick View Modal)
+    // ════════════════════════════════════════
+
+    async function openViewNotes() {
+      openModal('view-notes');
+      const list = document.getElementById('notes-list');
+      list.innerHTML = '<div class="empty-state">Loading…</div>';
+
+      try {
+        const response = await fetch('/notes');
+        const data = await response.json();
+        renderNotes(data.notes || []);
+      } catch {
+        list.innerHTML = '<div class="empty-state">⚠️ Error loading notes.</div>';
+      }
+    }
+
+    function renderNotes(notes) {
+      const list = document.getElementById('notes-list');
+
+      if (!notes.length) {
+        list.innerHTML = '<div class="empty-state">No notes yet. Add your first note!</div>';
+        return;
+      }
+
+      list.innerHTML = notes.map(n => `
+        <div class="entry-item" id="note-item-${n.id}">
+          <div class="entry-title">${escHtml(n.topic)}</div>
+          <div class="entry-body">${escHtml(n.content)}</div>
+          <button class="entry-del" title="Delete" onclick="removeNote(${n.id})">✕</button>
+        </div>
+      `).join('');
+    }
+
+    async function removeNote(id) {
+      try {
+        const formData = new FormData();
+        formData.append('note_id', id);
+        const response = await fetch('/notes', { method: 'DELETE', body: formData });
+        const data = await response.json();
+
+        if (data.success) {
+          document.getElementById(`note-item-${id}`)?.remove();
+          if (!document.querySelector('#notes-list .entry-item')) {
+            document.getElementById('notes-list').innerHTML = '<div class="empty-state">No notes yet. Add your first note!</div>';
+          }
+          showToast('🗑️ Note deleted.');
+        } else {
+          showToast('⚠️ ' + data.message, true);
+        }
+      } catch {
+        showToast('⚠️ Error deleting note.', true);
+      }
+    }
+
+    // ════════════════════════════════════════
+    // PASSKEY MODAL
+    // ════════════════════════════════════════
+
+    let passkey = '';
+    let passkeyCallback = null; // what to do after successful passkey
+
+    function openPasskeyModal() {
+      passkey = '';
+      updateDots();
+      document.getElementById('passkey-error').textContent = '';
+      openModal('passkey');
+    }
+
+    // Called from dashboard "View Passwords" card
+    function openPasskeyThenView() {
+      passkeyCallback = () => openViewPasswords();
+      openPasskeyModal();
+    }
+
+    // Called from password manager sidebar nav
+    function openPasskeyThenAdd() {
+      passkeyCallback = () => { openModal('add-pass'); };
+      openPasskeyModal();
+    }
+
+    function numpadPress(digit) {
+      if (passkey.length >= 4) return;
+      passkey += digit;
+      updateDots();
+      if (passkey.length === 4) setTimeout(submitPasskey, 130);
+    }
+
+    function numpadBack() {
+      passkey = passkey.slice(0, -1);
+      updateDots();
+    }
+
+    function numpadClear() {
+      passkey = '';
+      updateDots();
+      document.getElementById('passkey-error').textContent = '';
+    }
+
+    function updateDots() {
+      for (let i = 0; i < 4; i++) {
+        document.getElementById(`dot-${i}`).classList.toggle('filled', i < passkey.length);
+      }
+    }
+
+    async function submitPasskey() {
+      const errEl = document.getElementById('passkey-error');
+      errEl.textContent = '';
+
+      const formData = new FormData();
+      formData.append('pass_key', passkey);
+
+      try {
+        const response = await fetch('/passkey-verify', { method: 'POST', body: formData });
+        const data = await response.json();
+
+        if (data.valid) {
+          closeModal('passkey');
+          if (passkeyCallback) { passkeyCallback(); passkeyCallback = null; }
+          else await openViewPasswords();
+        } else {
+          errEl.textContent = '✖ Incorrect passkey. Try again.';
+          setTimeout(() => { passkey = ''; updateDots(); }, 720);
+        }
+      } catch {
+        errEl.textContent = '⚠️ Error verifying passkey.';
+        setTimeout(() => { passkey = ''; updateDots(); }, 720);
+      }
+    }
+
+    // ════════════════════════════════════════
+    // VIEW PASSWORDS (Dashboard Quick View Modal)
+    // ════════════════════════════════════════
+
+    async function openViewPasswords() {
+      openModal('view-pass');
+      const list = document.getElementById('pass-list');
+      list.innerHTML = '<div class="empty-state">Loading…</div>';
+
+      try {
+        const response = await fetch('/password-manage');
+        const data = await response.json();
+        renderPasswords(data.credentials || []);
+      } catch {
+        list.innerHTML = '<div class="empty-state">⚠️ Error loading passwords.</div>';
+      }
+    }
+
+    function renderPasswords(passwords) {
+      const list = document.getElementById('pass-list');
+
+      if (!passwords.length) {
+        list.innerHTML = '<div class="empty-state">No passwords saved yet.</div>';
+        return;
+      }
+
+      list.innerHTML = passwords.map(p => `
+        <div class="entry-item" id="pass-item-${p.id}">
+          <div class="entry-title">🌐 ${escHtml(p.platform)}</div>
+          <div class="entry-body">👤 ${escHtml(p.username || '—')}</div>
+          <div class="pass-row">
+            <span class="pass-val" id="pval-${p.id}">${'•'.repeat(Math.min(Math.max(p.password.length, 6), 20))}</span>
+            <button class="eye-btn" onclick="togglePassRow(${p.id}, '${escAttr(p.password)}', this)">👁</button>
+          </div>
+          <button class="entry-del" title="Delete" onclick="removePassword(${p.id})">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function togglePassRow(id, plainPassword, btn) {
+      const span = document.getElementById(`pval-${id}`);
+      if (span.textContent === plainPassword) {
+        span.textContent = '•'.repeat(Math.min(Math.max(plainPassword.length, 6), 20));
+        btn.textContent = '👁';
+      } else {
+        span.textContent = plainPassword;
+        btn.textContent = '🙈';
+      }
+    }
+
+    async function removePassword(id) {
+      try {
+        const formData = new FormData();
+        formData.append('password_id', id);
+        const response = await fetch('/password-manage', { method: 'DELETE', body: formData });
+        const data = await response.json();
+
+        if (data.success) {
+          document.getElementById(`pass-item-${id}`)?.remove();
+          if (!document.querySelector('#pass-list .entry-item')) {
+            document.getElementById('pass-list').innerHTML = '<div class="empty-state">No passwords saved yet.</div>';
+          }
+          showToast('🗑️ Password deleted.');
+        } else {
+          showToast('⚠️ ' + data.message, true);
+        }
+      } catch {
+        showToast('⚠️ Error deleting password.', true);
+      }
+    }
+
+    // Fix: dashboard cards use the correct passkey flow
+    document.querySelector('.action-card[onclick="openPasskeyModal()"]')
+      ?.setAttribute('onclick', 'openPasskeyThenView()');
+
+    // ════════════════════════════════════════
+    // SETTINGS PAGE FUNCTIONS
+    // ════════════════════════════════════════
+
+    async function loadUserInfo() {
+      try {
+        const response = await fetch('/get-user-data');
+        const data = await response.json();
+        if (data.success) {
+          document.getElementById('s-fullname').value = data.name || '';
+          document.getElementById('s-username').value = data.username || '';
+          document.getElementById('s-email').value = data.email || '';
+          updatePasskeyStatus(data.has_passkey || false);
+        }
+      } catch (e) {
+        showToast('Could not load account info.', true);
+      }
+    }
+
+    function updatePasskeyStatus(hasPasskey) {
+      const icon  = document.getElementById('pk-state-icon');
+      const title = document.getElementById('pk-state-title');
+      const sub   = document.getElementById('pk-state-sub');
+      const dot   = document.getElementById('pk-status-dot');
+      const removeBtn = document.getElementById('btn-remove-passkey');
+      const setLabel = document.getElementById('set-pk-label');
+      const conLabel = document.getElementById('con-pk-label');
+      const setDots = document.getElementById('set-pk-dots');
+      const conDots = document.getElementById('con-pk-dots');
+      const setNumpad = document.getElementById('set-pk-numpad');
+      const conNumpad = document.getElementById('con-pk-numpad');
+      const setError = document.getElementById('set-pk-error');
+      const conError = document.getElementById('con-pk-error');
+
+      if (hasPasskey) {
+        icon.textContent  = '🔐';
+        title.textContent = 'Passkey is set';
+        sub.textContent = 'if not previously set, default passkey is 0000';
+        dot.className     = 'status-dot dot-set';
+        removeBtn.style.display = '';
+        setLabel.textContent = 'ENTER CURRENT PASSKEY';
+        conLabel.textContent = 'ENTER NEW PASSKEY';
+        setLabel.style.display = 'block';
+        setDots.style.display = 'flex';
+        setNumpad.style.display = 'grid';
+        setError.style.display = 'block';
+        conLabel.style.display = 'block';
+        conDots.style.display = 'flex';
+        conNumpad.style.display = 'grid';
+        conError.style.display = 'block';
+      } else {
+        icon.textContent  = '🔓';
+        title.textContent = 'No passkey set';
+        sub.textContent   = 'Default passkey is set to 0000. Change it anytime by setting a new one.';
+        dot.className     = 'status-dot dot-unset';
+        removeBtn.style.display = 'none';
+        setLabel.style.display = 'none';
+        setDots.style.display = 'none';
+        setNumpad.style.display = 'none';
+        setError.style.display = 'none';
+        conLabel.style.display = 'none';
+        conDots.style.display = 'none';
+        conNumpad.style.display = 'none';
+        conError.style.display = 'none';
+      }
+    }
+
+    function togglePass(id, el) {
+      const inp = document.getElementById(id);
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        el.style.opacity = '1';
+      } else {
+        inp.type = 'password';
+        el.style.opacity = '0.6';
+      }
+    }
+
+    async function handleUpdateProfile() {
+      const type = "profile_update";
+      const name     = document.getElementById('s-fullname').value.trim();
+      const username = document.getElementById('s-username').value.trim();
+      const email    = document.getElementById('s-email').value.trim();
+
+      if (!name || !username || !email) {
+        showToast('Please fill in all profile fields.', true);
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('type', type);
+      formData.append('name',     name);
+      formData.append('username', username);
+      formData.append('email',    email);
+
+      try {
+        const response = await fetch('/settings', { method: 'POST', body: formData });
+        const data = await response.json();
+        if (data.success) {
+          showToast('✅ Profile updated!', false);
+          document.querySelector('.du-name').textContent = username;
+          document.querySelector('.du-email').textContent = email;
+        } else {
+          showToast('⚠️ ' + data.message, true);
+        }
+      } catch (e) {
+        showToast('An error occurred. Please try again.', true);
+      }
+    }
+
+    async function handleChangePassword() {
+      const type = "password_edit";
+      const curr    = document.getElementById('s-curr-pass').value.trim();
+      const newPass = document.getElementById('s-new-pass').value.trim();
+      const confirm = document.getElementById('s-confirm-pass').value.trim();
+
+      if (!curr || !newPass || !confirm) {
+        showToast('Please fill in all password fields.', true);
+        return;
+      }
+      if (newPass !== confirm) {
+        showToast('New passwords do not match.', true);
+        return;
+      }
+      if (newPass.length < 6) {
+        showToast('New password must be at least 6 characters.', true);
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('type', type)
+      formData.append('current_password', curr);
+      formData.append('new_password',     newPass);
+
+      try {
+        const response = await fetch('/settings', { method: 'POST', body: formData });
+        const data = await response.json();
+        if (data.success) {
+          showToast('✅ Password changed!', false);
+          clearPassFields();
+        } else {
+          showToast('⚠️ ' + data.message, true);
+        }
+      } catch (e) {
+        showToast('An error occurred. Please try again.', true);
+      }
+    }
+
+    function clearPassFields() {
+      ['s-curr-pass','s-new-pass','s-confirm-pass'].forEach(function(id) {
+        const el = document.getElementById(id);
+        el.value = '';
+        el.type  = 'password';
+      });
+      document.querySelectorAll('.eye-toggle').forEach(function(t) { t.style.opacity = '0.6'; });
+    }
+
+    // Passkey numpad logic
+    var pkValues = { set: '', con: '' };
+
+    function pkPress(pad, digit) {
+      if (pkValues[pad].length >= 4) return;
+      pkValues[pad] += String(digit);
+      renderPkDots(pad);
+    }
+
+    function pkBack(pad)  { 
+      pkValues[pad] = pkValues[pad].slice(0, -1); 
+      renderPkDots(pad); 
+    }
+
+    function pkClear(pad) {
+      pkValues[pad] = '';
+      renderPkDots(pad);
+      document.getElementById((pad === 'set' ? 'set' : 'con') + '-pk-error').textContent = '';
+    }
+
+    function renderPkDots(pad) {
+      const prefix = pad === 'set' ? 'spd' : 'cpd';
+      for (let i = 0; i < 4; i++) {
+        const dot = document.getElementById(prefix + i);
+        if (i < pkValues[pad].length) {
+          dot.classList.add('filled');
+        } else {
+          dot.classList.remove('filled');
+        }
+      }
+    }
+
+    function resetPasskeyForm() {
+      // Clear passkey input pads
+      pkValues = { set: '', con: '' };
+      renderPkDots('set');
+      renderPkDots('con');
+      document.getElementById('set-pk-error').textContent = '';
+      document.getElementById('con-pk-error').textContent = '';
+      // Add custom reset logic here
+    }
+
+    function resetPasskeyCustom() {
+      // Custom reset method for user implementation
+    }
+
+    async function handleSetPasskey() {
+      const setVal = pkValues.set;
+      const conVal = pkValues.con;
+
+      if (setVal.length < 4) {
+        document.getElementById('set-pk-error').textContent = 'Enter 4 digits';
+        return;
+      }
+      if (conVal.length < 4) {
+        document.getElementById('con-pk-error').textContent = 'Enter 4 digits';
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('type', 'set_passkey');
+      formData.append('old_pass_key', setVal);
+      formData.append('new_pass_key', conVal);
+
+      try {
+        const response = await fetch('/settings', { method: 'POST', body: formData });
+        const data = await response.json();
+        if (data.success) {
+          showToast('✅ Passkey saved!', false);
+          resetPasskeyForm();
+          loadUserInfo();
+        } else {
+          showToast('⚠️ ' + data.message, true);
+          resetPasskeyForm();
+        }
+      } catch (e) {
+        showToast('An error occurred. Please try again.', true);
+      }
+    }
+
+    function openRemovePasskeyModal() { 
+      openModal('remove-passkey'); 
+    }
+
+    async function handleRemovePasskey() {
+      try {
+        const response = await fetch('/remove_passkey', { method: 'POST' });
+        const data = await response.json();
+        if (data.success) {
+          showToast('✅ Passkey removed!', false);
+          closeModal('remove-passkey');
+          loadUserInfo();
+          resetPasskeyForm();
+        } else {
+          showToast('⚠️ ' + data.message, true);
+        }
+      } catch (e) {
+        showToast('An error occurred. Please try again.', true);
+      }
+    }
+
+    // Danger zone confirm logic
+    var _pendingAction = '';
+
+    var confirmMessages = {
+      'delete-all-notes': {
+        title: '🗑️ Delete All Notes?',
+        body:  'This will permanently delete <strong>every note</strong> in your account. This action cannot be undone.'
+      },
+      'delete-all-passwords': {
+        title: '🗑️ Delete All Passwords?',
+        body:  'This will permanently delete <strong>all saved passwords</strong>. This action cannot be undone.'
+      },
+      'delete-account': {
+        title: '⚠️ Delete Account?',
+        body:  'This will permanently delete your account and <strong>all data</strong>. This cannot be undone.'
+      }
+    };
+
+    var dangerRoutes = {
+      'delete-all-notes':     'all_notes_del',
+      'delete-all-passwords': 'all_pass_del',
+      'delete-account':       'account_del'
+    };
+
+    function openConfirm(action) {
+      _pendingAction = action;
+      const msg = confirmMessages[action];
+      document.getElementById('confirm-title').textContent = msg.title;
+      document.getElementById('confirm-body').innerHTML    = msg.body;
+      openModal('confirm');
+    }
+
+    async function proceedConfirm() {
+      if (!_pendingAction) return;
+      const type = dangerRoutes[_pendingAction];
+      closeModal('confirm');
+      const formData = new FormData();
+      formData.append('type', type);
+      try {
+        const response = await fetch('/settings', { method: 'POST', body: formData });
+        const data = await response.json();
+        if (data.success) {
+          showToast('✅ ' + data.message, false);
+          if (_pendingAction === 'delete-account') {
+            setTimeout(() => { window.location.href = '/login'; }, 1500);
+          } else {
+            loadUserInfo();
+          }
+        } else {
+          showToast('⚠️ ' + data.message, true);
+        }
+      } catch (e) {
+        showToast('An error occurred. Please try again.', true);
+      }
+      _pendingAction = '';
+    }
+
+    // ════════════════════════════════════════
+    // CLOSE MODALS ON OVERLAY CLICK
+    // ════════════════════════════════════════
+
+    document.querySelectorAll('.modal-overlay').forEach(el => {
+      el.addEventListener('click', e => {
+        if (e.target === el) el.classList.remove('open');
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy-deep: #0d0d2b;
+      --navy-mid:  #151545;
+      --navy-card: #1c1c60;
+      --purple:    #6c63ff;
+      --white:     #ffffff;
+      --white-dim: rgba(255,255,255,0.72);
+      --input-bg:  rgba(210,215,255,0.22);
+      --input-border: rgba(255,255,255,0.18);
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, var(--navy-deep) 0%, var(--navy-mid) 60%, #1c1c60 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    /* back arrow */
+    .back-arrow {
+      position: fixed;
+      top: 22px;
+      left: 22px;
+      color: var(--white);
+      font-size: 1.4rem;
+      text-decoration: none;
+      transition: opacity 0.2s;
+      line-height: 1;
+    }
+    .back-arrow:hover { opacity: 0.7; }
+
+    .page-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 80px;
+      width: 100%;
+      max-width: 860px;
+      animation: fadeIn 0.7s ease both;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── LEFT TEXT ── */
+    .left-text h2 {
+      color: var(--white);
+      font-size: 2.8rem;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+    .left-text p {
+      color: var(--white-dim);
+      font-size: 0.95rem;
+      font-weight: 300;
+      margin-top: 12px;
+      line-height: 1.6;
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--navy-card);
+      border-radius: 22px;
+      padding: 42px 36px 36px;
+      width: 340px;
+      flex-shrink: 0;
+      position: relative;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    }
+
+    /* avatar circle at top of card */
+    .card-avatar {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 35%, #5a6adb 0%, #2b2d6e 100%);
+      margin: 0 auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card-avatar svg { width: 34px; height: 34px; opacity: 0.7; }
+
+    .card h3 {
+      color: var(--white-dim);
+      text-align: center;
+      font-size: 1.3rem;
+      font-weight: 400;
+      letter-spacing: 0.18em;
+      margin-bottom: 28px;
+    }
+
+    /* labels */
+    label {
+      display: block;
+      color: var(--white);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      margin-bottom: 6px;
+      margin-top: 18px;
+    }
+    label:first-of-type { margin-top: 0; }
+
+    /* inputs */
+    .input-wrap {
+      position: relative;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"] {
+      width: 100%;
+      padding: 10px 42px 10px 14px;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 8px;
+      color: var(--white);
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    input:focus {
+      border-color: var(--purple);
+      background: rgba(108,99,255,0.12);
+    }
+
+    /* eye toggle */
+    .eye-toggle {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: var(--white-dim);
+      font-size: 1rem;
+      user-select: none;
+    }
+
+    /* login button */
+    .btn-login {
+      display: block;
+      width: 100%;
+      margin-top: 28px;
+      padding: 12px;
+      background: var(--white);
+      color: var(--navy-mid);
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    .btn-login:hover { opacity: 0.88; transform: translateY(-1px); }
+
+    /* footer links */
+    .card-footer {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--white-dim);
+      line-height: 2;
+    }
+    .card-footer a {
+      color: var(--white-dim);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .card-footer a:hover { color: var(--white); }
+    .card-footer .signup-link {
+      color: #ff4e4e;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      font-size: 0.68rem;
+    }
+    .card-footer .signup-link:hover { color: #ff7070; }
+  </style>
+</head>
+<body>
+
+  <a href="/" class="back-arrow">&#8592;</a>
+
+  <div class="page-wrap">
+
+    <!-- LEFT TEXT -->
+    <div class="left-text">
+      <h2>Welcome<br>Back..</h2>
+      <p>manage your<br>notes and passwords<br>securely</p>
+    </div>
+
+    <!-- CARD -->
+    <div class="card">
+
+      <div class="card-avatar">
+        <svg viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="17" cy="12" r="7" fill="white" opacity="0.6"/>
+          <ellipse cx="17" cy="28" rx="12" ry="7" fill="white" opacity="0.4"/>
+        </svg>
+      </div>
+
+      <h3>LOGIN</h3>
+
+      <label for="login-email">EMAIL / USERNAME</label>
+      <div class="input-wrap">
+        <input type="text" id="login-email" placeholder="Username" autocomplete="username"/>
+      </div>
+
+      <label for="login-pass">PASSWORD</label>
+      <div class="input-wrap">
+        <input type="password" id="login-pass" placeholder="Password" autocomplete="current-password"/>
+        <span class="eye-toggle" onclick="togglePass('login-pass', this)">&#128065;</span>
+      </div>
+
+      <button class="btn-login" onclick="handleLogin()">LOGIN</button>
+
+      <div class="card-footer">
+        <a href="#">FORGOT PASSWORD?</a><br>
+        or<br>
+        <a href="/signup" class="signup-link">YOU DON'T HAVE AN ACCOUNT?</a>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    function togglePass(id, el) {
+      const inp = document.getElementById(id);
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        el.style.opacity = '1';
+      } else {
+        inp.type = 'password';
+        el.style.opacity = '0.6';
+      }
+    }
+
+    async function handleLogin() {
+      const user = document.getElementById('login-email').value.trim();
+      const pass = document.getElementById('login-pass').value.trim();
+      if (!user || !pass) {
+        alert('Please fill in all fields.');
+        return;
+      }
+      const formData = new FormData();
+      formData.append('user',user);
+      formData.append('pass',pass)
+      try{
+        const response = await fetch('/login',{
+          method: 'POST',
+          body: formData
+        });
+        const result = await response.json();
+        if(result.success){
+          alert("Login successful! Redirecting to dashboard...");
+          window.location.href = '/dashboard';
+        }else{
+          alert("Login failed, check your credentials and try again.");
+        }
+      }catch(err){
+        alert("Something went wrong. Please try again later.")
+      }
+    }
+  </script>
+</body>
+</html>

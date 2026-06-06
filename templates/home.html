@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Welcome Amigos</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy-deep: #0d0d2b;
+      --navy-mid:  #151545;
+      --navy-card: #1a1a55;
+      --purple:    #6c63ff;
+      --purple-dim: #3a3580;
+      --white:     #ffffff;
+      --white-dim: rgba(255,255,255,0.75);
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, var(--navy-deep) 0%, var(--navy-mid) 60%, #1c1c60 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ── NAVBAR ── */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      height: 58px;
+      background: rgba(108, 99, 255, 0.85);
+      backdrop-filter: blur(8px);
+    }
+
+    .nav-brand {
+      color: var(--white);
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 0.02em;
+    }
+
+    .nav-actions { display: flex; gap: 12px; }
+
+    .nav-btn {
+      padding: 7px 26px;
+      border-radius: 6px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: opacity 0.2s, transform 0.15s;
+      background: var(--white);
+      color: var(--navy-mid);
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .nav-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+
+    /* ── HERO ── */
+    .hero {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* decorative background icons */
+    .deco {
+      position: absolute;
+      opacity: 0.12;
+    }
+
+    .deco-notepad {
+      right: 60px;
+      top: 60px;
+      width: 160px;
+    }
+
+    .deco-key {
+      right: 90px;
+      bottom: 60px;
+      width: 130px;
+    }
+
+    .deco-avatar {
+      left: 40px;
+      bottom: 50px;
+      width: 90px;
+    }
+
+    /* SVG decorations */
+    .deco svg { width: 100%; height: auto; }
+
+    .hero-text {
+      text-align: center;
+      z-index: 2;
+      animation: fadeUp 0.9s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-text p {
+      color: var(--white-dim);
+      font-size: 1.6rem;
+      font-weight: 300;
+      letter-spacing: 0.01em;
+      line-height: 1.2;
+    }
+
+    .hero-text h1 {
+      color: var(--white);
+      font-size: 2.8rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+    }
+
+    .hero-text span.here {
+      display: block;
+      font-weight: 300;
+      color: var(--white-dim);
+      font-size: 1.6rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav>
+    <div class="nav-brand">Notes &amp; Password Manager</div>
+    <div class="nav-actions">
+      <a href="/login" class="nav-btn">Login</a>
+      <a href="/signup" class="nav-btn">Sign Up</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+
+    <!-- Notepad icon top-right -->
+    <div class="deco deco-notepad">
+      <svg viewBox="0 0 120 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="10" y="10" width="80" height="100" rx="6" stroke="white" stroke-width="4"/>
+        <line x1="25" y1="38" x2="75" y2="38" stroke="white" stroke-width="3"/>
+        <line x1="25" y1="55" x2="75" y2="55" stroke="white" stroke-width="3"/>
+        <line x1="25" y1="72" x2="60" y2="72" stroke="white" stroke-width="3"/>
+        <line x1="70" y1="85" x2="110" y2="45" stroke="white" stroke-width="3"/>
+        <polygon points="108,42 115,55 100,50" fill="white"/>
+      </svg>
+    </div>
+
+    <!-- Key icon bottom-right -->
+    <div class="deco deco-key">
+      <svg viewBox="0 0 120 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="35" cy="35" r="28" stroke="white" stroke-width="4"/>
+        <circle cx="35" cy="35" r="14" stroke="white" stroke-width="3"/>
+        <line x1="60" y1="40" x2="115" y2="40" stroke="white" stroke-width="4"/>
+        <line x1="95" y1="40" x2="95" y2="58" stroke="white" stroke-width="4"/>
+        <line x1="108" y1="40" x2="108" y2="52" stroke="white" stroke-width="4"/>
+      </svg>
+    </div>
+
+    <!-- Avatar icon bottom-left -->
+    <div class="deco deco-avatar">
+      <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="40" cy="40" r="38" stroke="white" stroke-width="3"/>
+        <circle cx="40" cy="28" r="14" fill="white" opacity="0.5"/>
+        <ellipse cx="40" cy="65" rx="22" ry="14" fill="white" opacity="0.4"/>
+      </svg>
+    </div>
+
+    <!-- HERO TEXT -->
+    <div class="hero-text">
+      <p>Let's Secure Your</p>
+      <h1>Data &amp; Passwords</h1>
+      <span class="here">Here</span>
+    </div>
+
+  </section>
+
+</body>
+</html>
